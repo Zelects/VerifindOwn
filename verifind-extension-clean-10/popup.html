@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verifind</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px; min-height: 180px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px; background: #f0f4ff; color: #111; padding: 14px;
+    }
+    .logo-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .logo { font-size: 14px; font-weight: 800; letter-spacing: .03em; background: linear-gradient(90deg,#00AAFF,#6B30FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .open-app-btn { font-size: 10px; font-weight: 600; color: #6B30FF; background: rgba(107,48,255,0.08); border: 1px solid rgba(107,48,255,0.18); border-radius: 6px; padding: 3px 8px; cursor: pointer; text-decoration: none; }
+    .open-app-btn:hover { background: rgba(107,48,255,0.14); }
+    .card { background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.95); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+    .product-row { display: flex; gap: 10px; align-items: flex-start; }
+    .product-img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid rgba(0,0,0,0.06); flex-shrink: 0; }
+    .product-img-ph { width: 52px; height: 52px; border-radius: 8px; background: rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; font-size: 10px; color: #aaa; flex-shrink: 0; }
+    .product-info { flex: 1; min-width: 0; }
+.product-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #111;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin-bottom: 3px;
+}
+    .product-price { font-size: 12px; font-weight: 700; color: #00AAFF; }
+    .product-site  { font-size: 10px; color: #999; margin-top: 1px; }
+    .section-label { font-size: 10px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 7px; }
+    .compare-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 8px; margin-bottom: 5px; background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.06); }
+    .compare-row.best { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.22); }
+    .compare-row.current-site { background: rgba(0,170,255,0.06); border: 1px solid rgba(0,170,255,0.18); }
+    .compare-left { display: flex; align-items: center; gap: 6px; }
+    .compare-retailer { font-size: 12px; font-weight: 600; color: #111; }
+    .badge { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 4px; }
+    .badge-best    { background: rgba(16,185,129,0.15); color: #065f46; }
+    .badge-save    { background: rgba(0,170,255,0.12); color: #0369a1; }
+    .badge-here    { background: rgba(107,48,255,0.10); color: #4c1d95; }
+    .compare-price { font-size: 13px; font-weight: 700; }
+    .price-best    { color: #059669; }
+    .price-normal  { color: #374151; }
+    .price-na      { color: #aaa; font-size: 11px; font-weight: 400; }
+    .savings-banner { background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(0,170,255,0.10)); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 8px 10px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
+    .savings-banner.hidden { display: none; }
+    .savings-text { font-size: 11px; color: #065f46; font-weight: 600; }
+    .savings-amount { font-size: 15px; font-weight: 800; color: #059669; }
+    .btn-primary { width: 100%; padding: 9px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(90deg,#00AAFF,#6B30FF); transition: opacity .15s; }
+    .btn-primary:hover { opacity: .88; }
+    .btn-primary:disabled { opacity: .45; cursor: default; }
+    .btn-secondary { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); font-size: 12px; font-weight: 600; color: #555; background: rgba(255,255,255,0.7); cursor: pointer; transition: background .15s; }
+    .btn-secondary:hover { background: #fff; }
+    .btn-best { width: 100%; padding: 9px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(90deg,#10b981,#059669); transition: opacity .15s; margin-bottom: 7px; }
+    .btn-best:hover { opacity: .88; }
+    .btn-best.hidden { display: none; }
+    .status { font-size: 11px; text-align: center; min-height: 16px; font-weight: 500; margin-top: 7px; }
+    .status.ok   { color: #16a34a; }
+    .status.err  { color: #dc2626; }
+    .status.info { color: #6B30FF; }
+    .state { display: none; }
+    .state.active { display: block; }
+    .login-prompt { text-align: center; padding: 16px 8px; }
+    .login-prompt p { color: #666; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+    .no-product { text-align: center; padding: 18px 8px; }
+    .no-product p { color: #888; font-size: 12px; line-height: 1.6; }
+    .spinner { width: 22px; height: 22px; border: 2.5px solid rgba(0,170,255,0.2); border-top-color: #00AAFF; border-radius: 50%; animation: spin .7s linear infinite; margin: 20px auto; }
+    .spinner-sm { width: 14px; height: 14px; border: 2px solid rgba(0,170,255,0.2); border-top-color: #00AAFF; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; vertical-align: middle; margin-right: 5px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .row { display: flex; gap: 8px; }
+    .user-pill { display: inline-flex; align-items: center; font-size: 10px; color: #6B30FF; background: rgba(107,48,255,0.08); border: 1px solid rgba(107,48,255,0.15); border-radius: 20px; padding: 2px 8px; margin-bottom: 10px; gap: 4px; }
+    .check-circle { width: 48px; height: 48px; background: linear-gradient(135deg,#00AAFF,#6B30FF); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .check-circle svg { width: 24px; height: 24px; }
+    .success-state { text-align: center; padding: 16px 8px; }
+    .success-state h4 { font-size: 14px; font-weight: 700; color: #111; margin-bottom: 4px; }
+    .success-state p  { font-size: 11px; color: #888; margin-bottom: 12px; }
+    .compare-loading { font-size: 11px; color: #6B30FF; text-align: center; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="logo-bar">
+    <span class="logo">⬡ Verifind</span>
+    <a class="open-app-btn" id="open-app-link" href="#" target="_blank">Open App ↗</a>
+  </div>
+
+  <div class="state active" id="state-loading"><div class="spinner"></div></div>
+
+  <div class="state" id="state-login">
+    <div class="card login-prompt">
+      <p>Log in to Verifind first,<br/>then come back to save products.</p>
+      <button class="btn-primary" id="go-login-btn">Log In to Verifind</button>
+    </div>
+  </div>
+
+  <div class="state" id="state-no-product">
+    <div class="card no-product">
+      <p>No product detected on this page.<br/><br/>Navigate to a product listing on Amazon, eBay, Walmart, Best Buy, Target, Etsy, or any online store.</p>
+    </div>
+  </div>
+
+  <div class="state" id="state-product">
+    <div class="user-pill">Signed in as <strong id="username-label"></strong></div>
+
+    
+    <div class="card">
+      <div class="product-row">
+        <img id="prod-img" class="product-img" src="" alt=""/>
+        <div id="prod-img-ph" class="product-img-ph" style="display:none">No image</div>
+        <div class="product-info">
+          <div id="prod-title" class="product-title"></div>
+          <div id="prod-price" class="product-price"></div>
+          <div id="prod-site"  class="product-site"></div>
+        </div>
+      </div>
+    </div>
+
+  
+    <div class="savings-banner hidden" id="savings-banner">
+      <div class="savings-text" id="savings-text">You could save</div>
+      <div class="savings-amount" id="savings-amount"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Price comparison</div>
+      <div id="compare-rows">
+        <div class="compare-loading"><span class="spinner-sm"></span>Fetching prices…</div>
+      </div>
+    </div>
+
+
+    <button class="btn-best hidden" id="go-best-btn">Go to best price</button>
+
+    <button class="btn-primary" id="add-btn">Save to Wishlist</button>
+    <div class="status info" id="status-msg"></div>
+  </div>
+
+  <div class="state" id="state-success">
+    <div class="card success-state">
+      <div class="check-circle">
+        <svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h4>Saved to Wishlist!</h4>
+      <p id="success-title"></p>
+      <div class="row">
+        <button class="btn-secondary" id="view-wishlist-btn">View Wishlist</button>
+        <button class="btn-secondary" id="add-another-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
